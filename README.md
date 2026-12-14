@@ -2,7 +2,7 @@
 
 Arabic-first video production toolkit: Remotion motion graphics, RTL typography rules, diacritized Arabic TTS, and a documentary template.
 
-Three working pieces, all proven by running them on real Arabic audio and video, plus the rules that keep Arabic text from breaking.
+Four pieces, all proven by running them on real Arabic audio and video, plus the rules that keep Arabic text from breaking.
 
 ## What's inside
 
@@ -10,6 +10,7 @@ Three working pieces, all proven by running them on real Arabic audio and video,
 | --- | --- |
 | [`motion-graphics/`](motion-graphics/SKILL.md) | Build a motion graphic mp4 by writing code that a real browser renders frame by frame (Remotion 4 + Chrome), then encode with ffmpeg. Kinetic typography, animated posters, logo idents, data cards, per-word motion. Includes verified commands, timings and layout traps. |
 | [`arabic-tts/`](arabic-tts/SKILL.md) | Arabic voiceover with `edge-tts` that pronounces the intended word: hand diacritization, an automated letter-level check, the list of words that need it, a respelling fallback, and the free voices, rate and pause settings that work. |
+| [`madarek-reason-chain/`](madarek-reason-chain/SKILL.md) | Build a vertical Arabic explainer short as a chain of failed attempts: result in the title, assumption up front, one new element per scene, measured timing (7-11 steps, 11-12 s each) and visual specs (isometric, one shadow, one white Arabic word at 6.5-7% of frame height). |
 | [`documentary-template/`](documentary-template/README.md) | A 1920x1080 / 24fps Remotion documentary: title, image (Ken Burns), stat and end cards, RTL subtitles and an optional voiceover track, all driven by one episode data file. |
 
 ## Who it's for
