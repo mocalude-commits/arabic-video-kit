@@ -13,6 +13,11 @@ VOICE=${3:-ar-EG-ShakirNeural}
 RATE=${4:--10%}
 PAUSE_MS=${5:-500}
 
+[ -r "$IN" ] || { echo "input file is not readable: $IN" >&2; exit 1; }
+case "$PAUSE_MS" in
+  ''|*[!0-9]*) echo "pause_ms must be a non-negative integer: $PAUSE_MS" >&2; exit 2 ;;
+esac
+
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
 n=0
@@ -33,8 +38,14 @@ synth() { # $1 = text file, $2 = out mp3
   return 1
 }
 
-PAUSE=$(python3 -c "print(f'{${PAUSE_MS}/1000:.3f}')")
-ffmpeg -y -loglevel error -f lavfi -i anullsrc=r=24000:cl=mono -t "$PAUSE" -q:a 9 "$WORK/pause.mp3"
+if [ "$PAUSE_MS" -gt 0 ]; then
+  PAUSE=$(python3 - "$PAUSE_MS" <<'PY'
+import sys
+print(f"{int(sys.argv[1]) / 1000:.3f}")
+PY
+)
+  ffmpeg -y -loglevel error -f lavfi -i anullsrc=r=24000:cl=mono -t "$PAUSE" -q:a 9 "$WORK/pause.mp3"
+fi
 
 while IFS= read -r line || [ -n "$line" ]; do
   line=$(printf '%s' "$line" | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')
@@ -42,8 +53,13 @@ while IFS= read -r line || [ -n "$line" ]; do
   n=$((n + 1))
   printf '%s' "$line" > "$WORK/s.txt"
   synth "$WORK/s.txt" "$WORK/s.mp3"
-  echo "file '$WORK/s.mp3'" >> "$WORK/list.txt"
-  echo "file '$WORK/pause.mp3'" >> "$WORK/list.txt"
+  # Silence belongs between sentences, never after the final sentence.
+  if [ "$n" -gt 1 ] && [ "$PAUSE_MS" -gt 0 ]; then
+    echo "file '$WORK/pause.mp3'" >> "$WORK/list.txt"
+    echo "file '$WORK/s.mp3'" >> "$WORK/list.txt"
+  else
+    echo "file '$WORK/s.mp3'" >> "$WORK/list.txt"
+  fi
 done < "$IN"
 
 [ "$n" -gt 0 ] || { echo "no sentences in $IN" >&2; exit 1; }
